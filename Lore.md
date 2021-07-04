@@ -38,13 +38,15 @@ Entries are ordered by their insertion order before context is built. Entries wi
 ## Trim Direction (contextConfig/trimDirection)
 ---
 The direction the entry will be trimmed from when the entire entry will not fit in the context. If set to 'Do Not Trim' the entry will only be included if the entirety of its text will fit within the context.
-- Default: Bottom
+- Options: trimTop, trimBottom, doNotTrim
+- Default: trimBottom
 
 ---
 ## Insertion Type (contextConfig/insertionType)
 ---
 Determines what units will be used to separate the context when inserting entries.
-- Default: Newline
+- Options: newline, sentence, token
+- Default: newline
 
 ---
 ## Insertion Position (contextConfig/insertionPosition)

@@ -5,23 +5,20 @@
 
 Context is a block of text that is sent to the AI. It is created by combining the Memory, Author's Note, Story, and any triggered Lore text. The maximum size of this context is either 1024 or 2048 tokens, depending on subscription tier. Each time the context is sent, it is build from scratch following the following rules:
 
-*Note: Some elements are hypothetical and I'm establishing a baseline assumption to validate through testing. This is not final nor authoritative.*
 1. Context starts completely empty.
-1. Story, Memory, Author's Note, and **all** Lore entries are sorted by **insertion order** (also knows as budget priority) from highest to lowest. Entries with identical order are not guaranteed any particular order within that matched set.
-1. Starting at the top of the list, each item is evaluated separately for adding to the context
-    1. If it is Memory, Author's Note, Story, or a *forced active* Lore entry *and there is room in the context*, a slot is reserved in the context.
-    1. If it is a Lore entry, the story is scanned for key matches within the last `search range` characters. If the key is found and there is room, a slot will be reserved in the context. *Verify this is characters and not tokens.*
-    1. Finally, the insertions are performed one at a time.
-        1. Each entry will be added to the context as long as there is room.
-            1. If the entry won't fit in the context, it will be trimmed to *reserve tokens* unless 'do not trim'
-            1. If it still doesn't fit, the entry will be dropped from context
-        1. When something is added to context, it looks at the *current* (incomplete / under construction) context, and then inserts the current entry according to **insertion position**.
-            1. If the insertion position is 0, the entry is placed at the very top of the current context.
-            1. If the insertion position is greater than 0, it is moved down that number of (lines/sentences/tokens based on **insertion type**) from the first character.
-            1. If the insertion position is -1, the entry is placed at the very bottom of the constructing context.
-            1. If the insertion position is less than -1, it is moved up that number (less 1) of (lines/sentences/tokens based on insertion type) from the last character.
-        1. **Note: this means insertion position is dependent on the current context at the time of insertion and the position will be supplanted by later insertions.**
-            1. For example, lets say there are 2 lore entries, `A` and `B` to insert. `A` at priority 100 and position -1, and `B` at priority 200 and position -1. First, `B` will be inserted because it is the higher priority, and it will be inserted at the very bottom of the context. Next `A` will be inserted, and it will be inserted at the very bottom of the context *bumping `A` up from the bottom*.
+1. Story, Memory, Author's Note, and each Lore entry is sorted by **insertion order** (also knows as budget priority) from highest to lowest. Entries with identical order are not guaranteed any particular order relative to each other.
+1. Starting at the top of the list and going down, each item is evaluated to see if it is active
+    1. Story, Memory, A/N, and any Forced Active Lore entries are *always* active.
+    1. Disabled Lore entries are *never* active.
+    1. All other Lore entries are active if a key is matched in the last `search range` characters of the story.
+1. Starting at the top of the list, each item is inserted into the context according to **insertion position**.
+    1. Position 0 puts it at the top of everything in the context *so far*
+    1. Position -1 puts it at the bottom of everything in the context *so far*
+    1. **This means:** *Note: the following assumes the story context settings are not changed.*
+        1. Everything with a priority higher than 0 will be above the top of the story regardless of *anything else*.
+        1. In order to position something relative to the story, it *must* have a negative budget priorty.
+            1. Also, most likely the intent is to position it close to the front of the context, so the insertion position should also be negative
+        1. Everything with a priority higher than Memory will be *between memory and story* (if memory insertion position remains at 0)
 
 # 2. Generation Settings
 ## 2.1. Randomness (temperature)
